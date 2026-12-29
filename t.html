@@ -24,7 +24,7 @@ const CDW = {noc: 'DM NOC', lsda: 'LSDA', tsr: 'TSR', ff: 'Fixed fee', sd: 'Secu
 const cdSay = (i, now) => { if (!i[3]) return null; const n = Math.round((Date.parse(now) - Date.parse(i[3])) / 864e5), d = new Date(i[3]).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}); return n > 0 ? [`Committed ${d}: ${n} day${n > 1 ? 's' : ''} over. Give a revised date.`, 1] : [`Committed by ${d}`, 0]; };
 const VIEWS = [['front', 'Full front view from road'], ['wall', 'Filling and boundary wall'], ['tank', 'Tank and pipeline area'], ['drive', 'Driveway'], ['bldg', 'Sales building'], ['du', 'Dispensing units'], ['lane', 'A/D lane or service lane'], ['canopy', 'Canopy'], ['sign', 'Signage']];
 /*<SH*/
-let D = null, open = '', shots = {};
+let D = null, open = new URLSearchParams(location.search).get('s') || '', shots = {};
 function readExif(v) {
   const o = {}; if (v.byteLength < 12 || v.getUint16(0) !== 0xFFD8) return o;
   try {
@@ -90,6 +90,6 @@ document.addEventListener('submit', async e => {
   b.disabled = false;
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') draw(); });
-run('ticketList', T).then(r => { if (r.error) { $('#hi').textContent = r.error; return; } D = r; $('#hi').textContent = `${r.name}: ${r.sites.length} site(s). Status as on ${dd(r.asOf)}.`; $('#m').innerHTML = '<input id="q" type="search" placeholder="Search site, code or sales area" aria-label="Search"><div id="l"></div>'; draw(); }).catch(() => { $('#hi').textContent = 'The list did not open. Please try again.'; });
+run('ticketList', T).then(r => { if (r.error) { $('#hi').textContent = r.error; return; } D = r; $('#hi').textContent = `${r.name}: ${r.sites.length} site(s). Status as on ${dd(r.asOf)}.`; $('#m').innerHTML = '<input id="q" type="search" placeholder="Search site, code or sales area" aria-label="Search"><div id="l"></div>'; draw(); const c = open && document.querySelector(`[data-key="${CSS.escape(open)}"]`); if (c) c.scrollIntoView(); }).catch(() => { $('#hi').textContent = 'The list did not open. Please try again.'; });
 })();
 </script></body></html>
